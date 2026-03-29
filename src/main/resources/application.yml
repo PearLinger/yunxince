@@ -1,0 +1,67 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: -1
+      max-request-size: -1
+  application:
+    name: intelligent-soul
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:6593/yunxince?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+#    url: jdbc:postgresql://127.0.0.1:6593/yunxince?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: postgres
+    password: eiohasdkjhaj223
+    driver-class-name: org.postgresql.Driver
+    druid:
+      initial-size: 5
+      min-idle: 10
+      #最大连接数
+      max-active: 20
+      web-stat-filter:
+        #不统计这些请求数据
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"
+        #访问监控网页的登录用户名和密码
+      stat-view-servlet:
+        login-username: root
+        login-password: 123456
+      #访问监控网页的登录用户名和密码
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: isDelete
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+io:
+  github:
+    swsk33:
+      file-lift:
+        core:
+          # 使用本地文件系统储存上传的文件
+          storage-method: "filesystem"
+          # 上传文件最大限制为10240KB，即10MB
+          # 不配置该选项表示不对文件大小做限制
+          #          size-limit: 10240
+          # 不允许同名文件上传覆盖
+          override: false
+          # 开启文件上传后自动命名功能
+          auto-rename: true
+          # 使用时间字符串对文件自动命名
+          auto-rename-format: "time"
+          # 允许上传的文件格式，这里表示允许jpg、png和无扩展名的文件上传
+          # 不配置该选项表示允许任何格式文件上传
+        #          allowed-formats:
+        #            - "jpg"
+        #            - "png"
+        #            - "?"
+        # 关于文件系统储存方案配置
+        filesystem:
+          # 表示上传的文件保存到程序运行目录下的avatar文件夹中（不存在会自动创建）
+          save-folder: "tmp/yunxince/data"
+file:
+  path: "tmp/yunxince/data"
+server:
+  port: 80

@@ -1,0 +1,16 @@
+docker run --name yunxince -p 80:80 -v /tmp:/tmp -d yunxince:v1
+
+
+docker build -t yunxince:v1 .
+
+vi /etc/docker/daemon.json
+{
+"registry-mirrors": ["https://dockerpull.com",
+    "https://docker.1panel.dev",
+    "https://docker.fxxk.dedyn.io",
+    "https://docker.xn--6oq72ry9d5zx.cn",
+    "https://docker.zhai.cm",
+    "https://docker.5z5f.com",
+    "https://a.ussh.net",
+    "https://docker.m.daocloud.io"]
+}

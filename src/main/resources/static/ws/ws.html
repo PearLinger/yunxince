@@ -1,0 +1,391 @@
+<!DOCTYPE HTML>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket 数据可视化</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            padding: 20px;
+            background: #f5f5f5;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+            margin-right: 5px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+        }
+
+        canvas {
+            margin: 10px 0;
+            width: 100%!important;
+            height: 400px;
+        }
+
+        .data-display {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #333;
+            display: flex;
+            flex-wrap: nowrap; /* 确保所有项在一行内显示 */
+            gap: 10px; /* 控制胶囊之间的间距 */
+            justify-content: flex-start; /* 左对齐 */
+        }
+
+        .data-item {
+            display: flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .ir {
+            background-color: rgba(75, 192, 192, 1);
+        }
+
+        .red {
+            background-color: rgba(255, 99, 132, 1);
+        }
+
+        .resp {
+            background-color: rgba(54, 162, 235, 1);
+        }
+
+        .move {
+            background-color: rgba(255, 206, 86, 1);
+        }
+
+        .skinCond {
+            background-color: rgba(153, 102, 255, 1);
+        }
+
+        .skinR {
+            background-color: rgba(255, 159, 64, 1);
+        }
+
+        .skinTemp {
+            background-color: rgba(75, 192, 192, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>WebSocket 数据可视化</h1>
+
+    <div class="controls">
+        <label for="assessmentGraphRecordId">assessmentGraphRecordId:</label>
+        <input id="assessmentGraphRecordId" type="text" placeholder="请输入 assessmentGraphRecordId"/>
+        <label for="text"></label><input id="text" type="text" placeholder="请输入内容"/>
+        <button id="send" onclick="send()">发送</button>
+        <button id="con" onclick="connect()">连接 WebSocket</button>
+        <button class="btn btn-info btn-sm" onclick="closeWebSocket()">关闭连接</button>
+        <button class="btn btn-warning btn-sm" onclick="clearMsg()">清屏</button>
+    </div>
+
+    <div class="data-display" id="dataDisplay">当前数据:</div>
+</div>
+
+<div class="chart-container">
+    <canvas id="irChart"></canvas>
+    <canvas id="redChart"></canvas>
+    <canvas id="respChart"></canvas>
+    <canvas id="moveChart"></canvas>
+    <canvas id="skinCondChart"></canvas>
+    <canvas id="skinRChart"></canvas>
+    <canvas id="skinTempChart"></canvas>
+</div>
+
+<script type="text/javascript">
+    let websocket = null;
+
+    // 数据最大容量
+    const maxDataPoints = 500;
+
+    // 初始时间标签
+    const timeLabels = Array.from({length: maxDataPoints}, (_, i) => i + 1);
+
+    // 数据存储
+    let irData = new Array(maxDataPoints).fill(0);
+    let redData = new Array(maxDataPoints).fill(0);
+    let respData = new Array(maxDataPoints).fill(0);
+    let moveData = new Array(maxDataPoints).fill(0);
+    let skinCondData = new Array(maxDataPoints).fill(0);
+    let skinRData = new Array(maxDataPoints).fill(0);
+    let skinTempData = new Array(maxDataPoints).fill(0);
+
+    // 缓冲区
+    const buffer = {
+        ir: [],
+        red: [],
+        resp: [],
+        move: [],
+        skinCond: [],
+        skinR: [],
+        skinTemp: []
+    };
+
+    const charts = {};
+
+    const colors = {
+        ir: 'rgba(75, 192, 192, 1)',
+        red: 'rgba(255, 99, 132, 1)',
+        resp: 'rgba(54, 162, 235, 1)',
+        move: 'rgba(255, 206, 86, 1)',
+        skinCond: 'rgba(153, 102, 255, 1)',
+        skinR: 'rgba(255, 159, 64, 1)',
+        skinTemp: 'rgba(75, 192, 192, 0.5)'
+    };
+
+    function connect() {
+        if ('WebSocket' in window) {
+            // 从输入框获取 assessmentGraphRecordId
+            const assessmentGraphRecordId = document.getElementById("assessmentGraphRecordId").value;
+            if (!assessmentGraphRecordId) {
+                alert('请输入 assessmentGraphRecordId');
+                return;
+            }
+
+            // 从浏览器地址栏获取主机名
+            // const host = window.location.hostname;
+            const host = "192.168.188.151";
+            websocket = new WebSocket("ws://" + host + "/websocket/" + assessmentGraphRecordId + "-tsq");
+
+            document.getElementById("con").disabled = true;
+            alert('连接成功');
+        } else {
+            alert('浏览器不支持 WebSocket');
+        }
+
+        websocket.onerror = function () {
+            console.log("WebSocket 错误");
+        };
+
+        websocket.onopen = function (event) {
+            console.log("连接成功!");
+            initializeCharts();
+        };
+
+        websocket.onmessage = function (event) {
+            const dataList = JSON.parse(event.data);
+            enqueueData(dataList);
+        };
+
+        websocket.onclose = function () {
+            console.log("连接关闭");
+            document.getElementById("con").disabled = false;
+        };
+
+        window.onbeforeunload = function () {
+            websocket.close();
+        };
+    }
+
+    function enqueueData(dataList) {
+        for (const data of dataList) {
+            buffer.ir.push(parseFloat(data.ir));
+            buffer.red.push(parseFloat(data.red));
+            buffer.resp.push(parseFloat(data.resp));
+            buffer.move.push(parseFloat(data.move));
+            buffer.skinCond.push(parseFloat(data.skinCond));
+            buffer.skinR.push(parseFloat(data.skinR));
+            buffer.skinTemp.push(parseFloat(data.skinTemp));
+        }
+    }
+
+    function updateCharts() {
+        let lastIr = 0;
+        let lastRed = 0;
+        let lastResp = 0;
+        let lastMove = 0;
+        let lastSkinCond = 0;
+        let lastSkinR = 0;
+        let lastSkinTemp = 0;
+        while (buffer.ir.length > 0) {
+            let newIr = buffer.ir.shift();
+            let newRed = buffer.red.shift();
+            let newResp = buffer.resp.shift();
+            let newMove = buffer.move.shift();
+            let newSkinCond = buffer.skinCond.shift();
+            let newSkinR = buffer.skinR.shift();
+            let newSkinTemp = buffer.skinTemp.shift();
+
+            lastIr = newIr;
+            lastRed = newRed;
+            lastResp = newResp;
+            lastMove = newMove;
+            lastSkinCond = newSkinCond;
+            lastSkinR = newSkinR;
+            lastSkinTemp = newSkinTemp;
+
+            timeLabels.shift();
+            timeLabels.push(new Date().toLocaleTimeString());
+
+            irData = irData.slice(1);
+            irData.push(newIr);
+
+            redData = redData.slice(1);
+            redData.push(newRed);
+
+            respData = respData.slice(1);
+            respData.push(newResp);
+
+            moveData = moveData.slice(1);
+            moveData.push(newMove);
+
+            skinCondData = skinCondData.slice(1);
+            skinCondData.push(newSkinCond);
+
+            skinRData = skinRData.slice(1);
+            skinRData.push(newSkinR);
+
+            skinTempData = skinTempData.slice(1);
+            skinTempData.push(newSkinTemp);
+        }
+
+        document.getElementById('dataDisplay').innerHTML = `当前数据:
+            <div class="data-item ir">红外脉搏波: ${lastIr.toFixed(4)}</div>
+            <div class="data-item red">红光脉搏波: ${lastRed.toFixed(4)}</div>
+            <div class="data-item resp">呼吸波: ${lastResp.toFixed(4)}</div>
+            <div class="data-item move">动作波: ${lastMove.toFixed(4)}</div>
+            <div class="data-item skinCond">皮电波: ${lastSkinCond.toFixed(4)}</div>
+            <div class="data-item skinR">皮阻: ${lastSkinR.toFixed(4)}</div>
+            <div class="data-item skinTemp">皮温: ${lastSkinTemp.toFixed(4)}</div>`;
+
+        for (const key in charts) {
+            const dataset = eval(key + "Data");
+            charts[key].data.labels = timeLabels;
+            charts[key].data.datasets[0].data = dataset;
+            charts[key].update();
+        }
+
+        setTimeout(updateCharts, 200);
+    }
+
+    function createChart(ctx, label, data, color, yLabel) {
+        return new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    label: label,
+                    data: data,
+                    borderColor: color,
+                    borderWidth: 1,
+                    fill: false
+                }]
+            },
+            options: {
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: '时间'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: yLabel
+                        },
+                        ticks: {
+                            ...(yLabel === '皮温'? {min: 0, max: 40, stepSize: 1} : {}),
+                            ...(yLabel === '皮电波'? {min: 0, max: 0.02, stepSize: 0.01} : {}),
+                            ...(yLabel === '皮阻'? {min: 79000000, max: 81000000, stepSize: 1000000} : {}),
+                            ...(yLabel === '红外脉搏波'? {min: 0.19975, max: 0.20025, stepSize: 0.0005} : {}),
+                            ...(yLabel === '红光脉搏波'? {min: 0.15975, max: 0.16025, stepSize: 0.0005} : {}),
+                            ...(yLabel === '呼吸波'? {min: 1.59975, max: 1.60025, stepSize: 0.0005} : {}),
+                            ...(yLabel === '动作波'? {min: -0.5, max: 0.5, stepSize: 0.5} : {})
+                        }
+                    }
+                },
+                elements: {
+                    line: {
+                        tension: 0.3
+                    }
+                }
+            }
+        });
+    }
+
+    function initializeCharts() {
+        charts['ir'] = createChart(document.getElementById('irChart').getContext('2d'), '红外脉搏波', irData, colors.ir, '红外脉搏波');
+        charts['red'] = createChart(document.getElementById('redChart').getContext('2d'), '红光脉搏波', redData, colors.red, '红光脉搏波');
+        charts['resp'] = createChart(document.getElementById('respChart').getContext('2d'), '呼吸波', respData, colors.resp, '呼吸波');
+        charts['move'] = createChart(document.getElementById('moveChart').getContext('2d'), '动作波', moveData, colors.move, '动作波');
+        charts['skinCond'] = createChart(document.getElementById('skinCondChart').getContext('2d'), '皮电波', skinCondData, colors.skinCond, '皮电波');
+        charts['skinR'] = createChart(document.getElementById('skinRChart').getContext('2d'), '皮阻', skinRData, colors.skinR, '皮阻');
+        charts['skinTemp'] = createChart(document.getElementById('skinTempChart').getContext('2d'), '皮温', skinTempData, colors.skinTemp, '皮温');
+
+        updateCharts();
+    }
+
+    function send() {
+        const message = document.getElementById("text").value;
+        if (message) {
+            websocket.send(message);
+            console.log("发送消息: " + message);
+        }
+    }
+
+    function closeWebSocket() {
+        if (websocket) {
+            websocket.close();
+        }
+    }
+
+    function clearMsg() {
+        document.getElementById("dataDisplay").innerHTML = "当前数据: ";
+    }
+
+</script>
+
+</body>
+
+</html>

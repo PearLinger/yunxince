@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yunxince.intelligentsoul.mapper.DeviceDataMapper">
+    <select id="batchInsert" resultType="java.lang.Integer">
+        INSERT INTO device_data (id, time, ir, red, resp, move, skin_cond, skin_r, skin_temp,assessment_graph_record_id,
+        correct )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.time}, #{item.ir}, #{item.red}, #{item.resp}, #{item.move},
+            #{item.skinCond},#{item.skinR}, #{item.skinTemp}, #{item.assessmentGraphRecordId}, #{item.correct})
+        </foreach>
+    </select>
+
+</mapper>

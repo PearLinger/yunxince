@@ -1,0 +1,15 @@
+{
+  "outPath": "src/main/resources/static/doc",
+  "allInOne": true,
+  "createDebugPage": true,
+  "requestHeaders": [
+    {
+      "name": "Authorization",
+      "type": "string",
+      "desc": "desc",
+      "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZXJ2ZXIiOmZhbHNlLCJzdWIiOiIzNzEzNDIyMTgzMjE5ODkiLCJ1c2VyX25hbWUiOiJ0ZXN0Iiwic2NvcGUiOlsic2V2ZXIiXSwibmFtZSI6InRlc3QiLCJleHAiOjE2Nzc3NTQ5NzgsImp0aSI6Ijg1NjljNWYzLTVlNzYtNGRiMS1iMjgyLWZmYjUyODBjMjE2ZiIsInRlbmFudCI6InQzNzE2Nzc1ODk1OTQxODIiLCJjbGllbnRfaWQiOiJzeXMifQ.0h5fj7aox5Gu396_10ru4DmQgX8I2YCd0CTa2jO68vc",
+      "required": true,
+      "since": "-"
+    }
+  ]
+}
