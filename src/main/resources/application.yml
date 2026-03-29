@@ -63,5 +63,9 @@ io:
           save-folder: "tmp/yunxince/data"
 file:
   path: "tmp/yunxince/data"
+device:
+  mock:
+    enabled: true
+    source-record-id: 1343362478976798720
 server:
   port: 80

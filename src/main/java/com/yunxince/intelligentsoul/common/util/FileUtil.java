@@ -76,14 +76,14 @@ public class FileUtil {
                     long time = Long.parseLong(data[0]);
                     Double irValue = parseNullableDouble(data[1]);
                     Double redValue = parseNullableDouble(data[2]);
-                    Double respValue = parseNullableDouble(data[3]);
-                    Double moveValue = parseNullableDouble(data[4]);
-                    Double skinCondValue = parseNullableDouble(data[5]);
-                    Double skinR = parseNullableDouble(data[6]);
-                    Double tempValue = parseNullableDouble(data[7]);
+                    Double skinCondValue = parseNullableDouble(data[3]);
+                    Double skinRValue = parseNullableDouble(data[4]);
+                    Double skinCValue = parseNullableDouble(data[5]);
+                    Double respValue = parseNullableDouble(data[6]);
+                    Double moveValue = parseNullableDouble(data[7]);
                     Double updatedSkinCValue = parseNullableDouble(data[8]);
 
-                    DeviceDataDTO d = new DeviceDataDTO(time, irValue, redValue, respValue, moveValue, skinCondValue, skinR, tempValue, updatedSkinCValue);
+                    DeviceDataDTO d = new DeviceDataDTO(time, irValue, redValue, skinCondValue, skinRValue, skinCValue, respValue, moveValue, updatedSkinCValue);
                     synchronized (deviceDataDTOList) {
                         deviceDataDTOList.add(d);
                     }

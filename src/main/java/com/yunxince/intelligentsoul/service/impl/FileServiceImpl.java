@@ -58,7 +58,9 @@ public class FileServiceImpl implements FileService {
             // 构建目标文件路径
             Path filePath = uploadDir.resolve(file.getOriginalFilename());
             // 保存文件
-            Files.copy(file.getInputStream(),filePath,StandardCopyOption.REPLACE_EXISTING);
+            try (InputStream inputStream = file.getInputStream()) {
+                Files.copy(inputStream, filePath, StandardCopyOption.REPLACE_EXISTING);
+            }
             // 返回文件的相对路径
             String relativePath;
             if (StringUtils.hasText(type)) {

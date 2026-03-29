@@ -59,6 +59,7 @@ public class SensevoiceServiceImpl implements SensevoiceService {
 
             // 输出响应结果
             JSONObject jsonObject = new JSONObject(response.getBody());
+            log.info("mp3转文字结果:{}",jsonObject);
             return jsonObject.getStr("text");
         } catch (Exception e) {
             log.error("转换失败",e);

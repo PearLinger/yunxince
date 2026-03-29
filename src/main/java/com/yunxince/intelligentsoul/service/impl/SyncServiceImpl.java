@@ -132,8 +132,8 @@ public class SyncServiceImpl implements ISyncService {
     @Transactional(rollbackFor = Exception.class)
     public String acceptSyncAssessmentUserData(SyncAssessmentUserDataDTO syncAssessmentUserDataDTO, MultipartFile file) {
         assessmentUserService.updateSyncAssessmentUserData(syncAssessmentUserDataDTO);
-        try {
-            ZipUtil.unzipUserDataFolder(file.getInputStream(), uploadPath, syncAssessmentUserDataDTO.getDataTreeId(), syncAssessmentUserDataDTO.getAssessmentUserPO().getId());
+        try (java.io.InputStream inputStream = file.getInputStream()) {
+            ZipUtil.unzipUserDataFolder(inputStream, uploadPath, syncAssessmentUserDataDTO.getDataTreeId(), syncAssessmentUserDataDTO.getAssessmentUserPO().getId());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
